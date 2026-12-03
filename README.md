@@ -116,11 +116,11 @@ npm run db:seed
 
 ## 7. Kredensial Login Akun Demo (Seed Data)
 
-Setelah menjalankan `npm run db:seed`, database akan terisi dengan **8 Outlet**, **4 Owner** (tiap 1 owner mengelola 2 outlet), dan **16 Karyawan** (tiap outlet memiliki 2 karyawan: kasir & barista). Seluruh akun menggunakan password seragam: `password123`.
+Setelah menjalankan `npm run db:seed`, database akan terisi dengan **8 Outlet**, **4 Owner Organisasi**, **8 Owner Outlet** (masing-masing 1 owner per outlet), dan **16 Karyawan** (tiap outlet memiliki 2 karyawan: kasir & barista), beserta data operasional awal (stok bahan baku melimpah untuk uji coba pemesanan berkali-kali, riwayat penjualan, shift kasir, pengeluaran, waste, stock opname, transfer stok, dan payroll). Seluruh akun menggunakan password seragam: `password123`.
 
-### 7.1. Akun Pemilik Usaha / Owner (4 Akun)
+### 7.1. Akun Pemilik Usaha / Owner Organisasi (4 Akun)
 
-Setiap Owner memiliki hak akses penuh ke seluruh outlet dalam organisasinya.
+Setiap Owner Organisasi memiliki hak akses penuh ke seluruh outlet dalam organisasinya.
 
 | No | Nama Owner | Email | Password | Role | Organisasi | Outlet yang Dimiliki |
 |---|---|---|---|---|---|---|
@@ -129,7 +129,22 @@ Setiap Owner memiliki hak akses penuh ke seluruh outlet dalam organisasinya.
 | 3 | Anisa Rahmawati | `owner3@teratur.id` | `password123` | `owner` | Rasa Kembara | • Rasa Kembara - Malioboro<br>• Rasa Kembara - Prawirotaman |
 | 4 | I Made Sukadana | `owner4@teratur.id` | `password123` | `owner` | Nusa Rasa Hospitality | • Nusa Rasa - Ubud<br>• Nusa Rasa - Canggu |
 
-### 7.2. Akun Karyawan / Staff Operasional (16 Akun)
+### 7.2. Akun Owner Tiap Outlet (8 Akun)
+
+Setiap outlet juga memiliki akun Owner khusus dengan `defaultOutletId` yang langsung mengarah ke outlet masing-masing saat login.
+
+| No | Organisasi | Outlet Default | Nama Owner Outlet | Email | Password | Role |
+|---|---|---|---|---|---|---|
+| 1 | Kopi Teratur | Kopi Teratur - Braga | Raka Pratama | `owner.braga@teratur.id` | `password123` | `owner` |
+| 2 | Kopi Teratur | Kopi Teratur - Dago | Nadia Kusuma | `owner.dago@teratur.id` | `password123` | `owner` |
+| 3 | Seduh Selaras | Seduh Selaras - Senopati | Rendra Mahendra | `owner.senopati@teratur.id` | `password123` | `owner` |
+| 4 | Seduh Selaras | Seduh Selaras - Kemang | Clarissa Tan | `owner.kemang@teratur.id` | `password123` | `owner` |
+| 5 | Rasa Kembara | Rasa Kembara - Malioboro | Bima Suryaputra | `owner.malioboro@teratur.id` | `password123` | `owner` |
+| 6 | Rasa Kembara | Rasa Kembara - Prawirotaman | Sekar Ayu | `owner.prawirotaman@teratur.id` | `password123` | `owner` |
+| 7 | Nusa Rasa Hospitality | Nusa Rasa - Ubud | Gede Mahesa | `owner.ubud@teratur.id` | `password123` | `owner` |
+| 8 | Nusa Rasa Hospitality | Nusa Rasa - Canggu | Putu Arya | `owner.canggu@teratur.id` | `password123` | `owner` |
+
+### 7.3. Akun Karyawan / Staff Operasional (16 Akun)
 
 Setiap Karyawan ditugaskan secara spesifik pada 1 outlet (login dibatasi hanya untuk outlet penugasannya).
 
@@ -152,7 +167,7 @@ Setiap Karyawan ditugaskan secara spesifik pada 1 outlet (login dibatasi hanya u
 | 15 | Nusa Rasa Hospitality | Nusa Rasa - Canggu | Ketut Adi | `kasir.canggu@teratur.id` | `password123` | Kasir (`cashier`) | Pagi |
 | 16 | Nusa Rasa Hospitality | Nusa Rasa - Canggu | Ni Luh Putu | `barista.canggu@teratur.id` | `password123` | Barista (`barista`) | Sore |
 
-### 7.3. Ringkasan Menu Tiap Outlet (Menu Berbeda per Outlet)
+### 7.4. Ringkasan Menu Tiap Outlet (Menu Berbeda per Outlet)
 
 Setiap outlet memiliki variasi menu minuman signature/racikan (dengan resep BOM dan bahan baku unik) serta pastry/snack yang berbeda:
 
@@ -181,7 +196,7 @@ Setiap outlet memiliki variasi menu minuman signature/racikan (dengan resep BOM 
    - *Coastal Specialty*: Sea Salt Toffee Flat White Canggu (Rp 38.000), Canggu Iced Dark Chocolate 70% (Rp 34.000), Canggu Double Espresso on the Rock (Rp 26.000)
    - *Coastal Bakery*: Maple Glaze Butter Croffle (Rp 30.000), Smoked Beef Cream Cheese Bagel (Rp 48.000)
 
-### 7.4. Contoh Pengujian Login via cURL
+### 7.5. Contoh Pengujian Login via cURL
 
 Contoh login sebagai Owner 1:
 ```bash
