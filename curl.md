@@ -32,7 +32,7 @@ Respons sukses hampir selalu berbentuk:
 
 List yang berpaginasi menambah `meta`:
 
-```json
+```jso/n
 {
   "data": [],
   "meta": { "page": 1, "limit": 20, "total": 0 },

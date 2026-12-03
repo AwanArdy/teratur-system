@@ -1577,7 +1577,7 @@ export const seed = async () => {
       process.exit(0);
     })
     .catch(async (err) => {
-      logger.error('Error running seed:', err);
+      logger.error({ err }, 'Error running seed:');
       await queryClient.end();
       process.exit(1);
     });
