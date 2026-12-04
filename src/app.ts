@@ -1,9 +1,12 @@
+import "./docs/zodOpenapi.js";
 import express from "express";
 import helmet from "helmet";
 import cors from 'cors';
 import { pinoHttp } from "pino-http";
+import { Scalar } from "@scalar/express-api-reference";
 import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
+import { generateOpenApiDocument } from "./docs/openapi.js";
 import { requestId } from "./middleware/requestId.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
@@ -52,6 +55,25 @@ app.get('/healthz', (_req, res) => {
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', ts: new Date().toISOString() });
 });
+
+const openApiDocument = generateOpenApiDocument();
+app.get('/openapi.json', (_req, res) => {
+  res.json(openApiDocument);
+});
+app.get(
+  '/docs',
+  (_req, res, next) => {
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self' https://cdn.jsdelivr.net 'unsafe-inline' data: blob:; img-src 'self' data: https:; font-src 'self' https://cdn.jsdelivr.net https://fonts.scalar.com data:;"
+    );
+    next();
+  },
+  Scalar({
+    url: '/openapi.json',
+    pageTitle: 'Teratur API Reference',
+  })
+);
 
 const v1Router = express.Router();
 v1Router.get('/meta', (req, res) => {

@@ -16,6 +16,11 @@ import {
 import { HttpError } from "../../middleware/errorHandler.js";
 import { logger } from "../../lib/logger.js";
 import { env } from "../../config/env.js";
+import {
+  isMailerConfigured,
+  sendOtpEmail,
+  sendPasswordResetEmail,
+} from "../../lib/mailer.js";
 import { 
   organizations, 
   organizationMembers, 
@@ -61,7 +66,14 @@ export const authService = {
       lastSentAt: new Date(),
     });
 
-    if (env.NODE_ENV === 'development' && !env.SMTP_URL) {
+    if (isMailerConfigured()) {
+      await sendOtpEmail({
+        toEmail: user.email,
+        toName: user.fullName,
+        otpCode,
+        expiresMinutes: 10,
+      });
+    } else if (env.NODE_ENV === 'development') {
       logger.info(`[DEV OTP] Email: ${user.email} | OTP Code: ${otpCode}`);
     }
 
@@ -78,7 +90,10 @@ export const authService = {
       throw new HttpError(404, 'NOT_FOUND', 'Registrasi tidak ditemukan');
     }
 
-    const otpRecord = await authRepo.findLatestotp(reg.userId, 'register');
+    const user = await authRepo.findUserById(reg.userId);
+    if (!user) throw new HttpError(404, 'NOT_FOUND', 'User tidak ditemukan');
+
+    const otpRecord = await authRepo.findLatestotp(user.email, 'register');
     if (!otpRecord || otpRecord.consumedAt) {
       throw new HttpError(400, 'OTP_INVALID', 'Kode OTP tidak ditemukan atau sudah digunakan');
     }
@@ -90,9 +105,6 @@ export const authService = {
     if (otpRecord.expiresAt < new Date()) {
       throw new HttpError(400, 'OTP_EXPIRED', 'Kode OTP telah kadaluarsa');
     }
-
-    const user = await authRepo.findUserByEmail(otpRecord.email);
-    if (!user) throw new HttpError(404, 'NOT_FOUND', 'User tidak ditemukan');
 
     const inputHash = hashOtpCode(user.email, body.otp);
     if (inputHash !== otpRecord.codeHash) {
@@ -382,7 +394,14 @@ export const authService = {
       expiresAt,
       lastSentAt: new Date(),
     });
-    if (env.NODE_ENV === 'development' && !env.SMTP_URL) {
+    if (isMailerConfigured()) {
+      await sendOtpEmail({
+        toEmail: user.email,
+        toName: user.fullName,
+        otpCode,
+        expiresMinutes: 10,
+      });
+    } else if (env.NODE_ENV === 'development') {
       logger.info(`[DEV OTP RESEND] Email: ${user.email} | OTP Code: ${otpCode}`);
     }
     return { email: user.email, otpExpiresAt: expiresAt.toISOString() };
@@ -399,7 +418,19 @@ export const authService = {
       tokenHash,
       expiresAt: new Date(Date.now() + 60 * 60 * 1000),
     });
-    if (env.NODE_ENV === 'development' && !env.SMTP_URL) {
+    if (isMailerConfigured()) {
+      try {
+        await sendPasswordResetEmail({
+          toEmail: user.email,
+          toName: user.fullName,
+          resetToken: raw,
+          expiresMinutes: 60,
+        });
+      } catch (err) {
+        // Tetap tidak melempar error ke client agar perilaku anti-enumeration 202 terjaga
+        logger.error({ err, email: user.email }, 'Gagal mengirim email reset password');
+      }
+    } else if (env.NODE_ENV === 'development') {
       logger.info(`[DEV RESET] Email: ${user.email} | ResetToken: ${raw}`);
     }
   },
